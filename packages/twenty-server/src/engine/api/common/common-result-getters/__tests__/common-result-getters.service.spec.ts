@@ -42,6 +42,16 @@ const fileField = getFlatFieldMetadataMock({
   name: 'file',
 });
 
+const previewField = getFlatFieldMetadataMock({
+  universalIdentifier: 'attachment-preview-attachment',
+  objectMetadataId: 'attachment',
+  type: FieldMetadataType.MORPH_RELATION,
+  name: 'previewAttachment',
+  morphId: 'attachment-preview',
+  settings: { relationType: RelationType.MANY_TO_ONE },
+  relationTargetObjectMetadataId: 'attachment',
+});
+
 const company = getFlatObjectMetadataMock({
   id: 'company',
   universalIdentifier: 'company',
@@ -53,11 +63,11 @@ const attachment = getFlatObjectMetadataMock({
   id: 'attachment',
   universalIdentifier: 'attachment',
   nameSingular: 'attachment',
-  fieldIds: [fileField.id],
+  fieldIds: [fileField.id, previewField.id],
 });
 
 describe('CommonResultGettersService', () => {
-  it('signs files of records loaded under an aliased relation', async () => {
+  it('signs files through aliased and nested morph relations', async () => {
     const signFileByIdUrl = jest.fn().mockResolvedValue('signed-url');
     const module = await Test.createTestingModule({
       providers: [
@@ -67,6 +77,9 @@ describe('CommonResultGettersService', () => {
     }).compile();
     const service = module.get(CommonResultGettersService);
 
+    const previewFile = { fileId: 'file-2', label: 'b.png', extension: 'png' };
+    const previewAttachment = { id: 'attachment-2', file: [previewFile] };
+
     const processedRecord = await service.processRecord({
       record: {
         id: 'company-1',
@@ -74,12 +87,17 @@ describe('CommonResultGettersService', () => {
           {
             id: 'attachment-1',
             file: [{ fileId: 'file-1', label: 'a.png', extension: 'png' }],
+            previewAttachment,
           },
         ],
       },
       flatObjectMetadata: company,
       flatObjectMetadataMaps: buildFlatEntityMaps([company, attachment]),
-      flatFieldMetadataMaps: buildFlatEntityMaps([attachmentsField, fileField]),
+      flatFieldMetadataMaps: buildFlatEntityMaps([
+        attachmentsField,
+        fileField,
+        previewField,
+      ]),
       workspaceId: 'workspace-id',
       selection: {
         columns: {},
@@ -87,7 +105,16 @@ describe('CommonResultGettersService', () => {
         relations: {
           files: {
             fieldName: 'attachments',
-            selection: { columns: {}, aggregates: {}, relations: {} },
+            selection: {
+              columns: {},
+              aggregates: {},
+              relations: {
+                previewAttachment: {
+                  fieldName: previewField.name,
+                  selection: { columns: {}, aggregates: {}, relations: {} },
+                },
+              },
+            },
           },
         },
       },
@@ -104,9 +131,13 @@ describe('CommonResultGettersService', () => {
             url: 'signed-url',
           },
         ],
+        previewAttachment: {
+          ...previewAttachment,
+          file: [{ ...previewFile, url: 'signed-url' }],
+        },
       },
     ]);
-    expect(signFileByIdUrl).toHaveBeenCalledTimes(1);
+    expect(signFileByIdUrl).toHaveBeenCalledTimes(2);
     expect(signFileByIdUrl).toHaveBeenCalledWith({
       fileId: 'file-1',
       workspaceId: 'workspace-id',
