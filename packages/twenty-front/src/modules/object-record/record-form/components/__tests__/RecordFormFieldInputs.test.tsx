@@ -24,6 +24,25 @@ const currencyFieldMetadataItem: FieldMetadataItem = {
   defaultValue: { amountMicros: null, currencyCode: "'USD'" },
 };
 
+const companyObjectMetadataItem = getMockObjectMetadataItemOrThrow('company');
+
+const addressFieldMetadataItem: FieldMetadataItem = {
+  ...getMockFieldMetadataItemOrThrow({
+    objectMetadataItem: companyObjectMetadataItem,
+    fieldName: 'address',
+  }),
+  defaultValue: {
+    addressStreet1: null,
+    addressStreet2: null,
+    addressCity: null,
+    addressState: null,
+    addressPostcode: null,
+    addressCountry: "'Portugal'",
+    addressLat: null,
+    addressLng: null,
+  },
+};
+
 const renderInputs = (
   draftRecord: Record<string, unknown>,
   onFieldValueChange = jest.fn(),
@@ -131,5 +150,28 @@ describe('RecordFormFieldInputs', () => {
     const onFieldValueChange = renderInputs({ amount: null });
 
     expect(onFieldValueChange).not.toHaveBeenCalled();
+  });
+
+  it('pre-fills and seeds the address field default country', () => {
+    const onFieldValueChange = jest.fn();
+
+    render(
+      <RecordFormFieldInputs
+        objectMetadataItem={companyObjectMetadataItem}
+        fieldMetadataItems={[addressFieldMetadataItem]}
+        draftRecord={{}}
+        onFieldValueChange={onFieldValueChange}
+        onFieldValueClear={jest.fn()}
+        formInstanceId="record-form"
+      />,
+    );
+
+    const expectedAddress = expect.objectContaining({
+      addressStreet1: '',
+      addressCountry: 'Portugal',
+    });
+
+    expect(getPassedDefaultValue()).toEqual(expectedAddress);
+    expect(onFieldValueChange).toHaveBeenCalledWith('address', expectedAddress);
   });
 });

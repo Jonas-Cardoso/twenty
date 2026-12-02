@@ -6,6 +6,7 @@ import { RecordFieldComponentInstanceContext } from '@/object-record/record-fiel
 import { RecordFormFieldInput } from '@/object-record/record-form/components/RecordFormFieldInput';
 import { RecordFormFieldInputsEffect } from '@/object-record/record-form/components/RecordFormFieldInputsEffect';
 import { getRecordFormBooleanFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormBooleanFieldDefaultValue';
+import { getRecordFormAddressFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormAddressFieldDefaultValue';
 import { getRecordFormCurrencyFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormCurrencyFieldDefaultValue';
 import { getRecordFormFieldPlaceholders } from '@/object-record/record-form/utils/getRecordFormFieldPlaceholders';
 import { getRecordFormFieldInputInstanceId } from '@/object-record/record-form/utils/getRecordFormFieldInputInstanceId';
@@ -82,6 +83,9 @@ export const RecordFormFieldInputs = ({
                           fieldMetadataItem,
                         ) ??
                         getRecordFormBooleanFieldDefaultValue(
+                          fieldMetadataItem,
+                        ) ??
+                        getRecordFormAddressFieldDefaultValue(
                           fieldMetadataItem,
                         ))
                   }

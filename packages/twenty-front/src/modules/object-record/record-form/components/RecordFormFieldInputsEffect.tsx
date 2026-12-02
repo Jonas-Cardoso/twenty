@@ -1,5 +1,6 @@
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
+import { getRecordFormAddressFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormAddressFieldDefaultValue';
 import { getRecordFormCurrencyFieldDefaultValue } from '@/object-record/record-form/utils/getRecordFormCurrencyFieldDefaultValue';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { useEffect, useState } from 'react';
@@ -17,14 +18,13 @@ export const RecordFormFieldInputsEffect = ({
   draftRecord,
   onFieldValueChange,
 }: RecordFormFieldInputsEffectProps) => {
-  const [hasSeededCurrencyDefaults, setHasSeededCurrencyDefaults] =
-    useState(false);
+  const [hasSeededDefaults, setHasSeededDefaults] = useState(false);
 
   useEffect(() => {
-    if (hasSeededCurrencyDefaults || !isNonEmptyArray(fieldMetadataItems)) {
+    if (hasSeededDefaults || !isNonEmptyArray(fieldMetadataItems)) {
       return;
     }
-    setHasSeededCurrencyDefaults(true);
+    setHasSeededDefaults(true);
 
     for (const fieldMetadataItem of fieldMetadataItems) {
       const gqlFieldName = getFieldMetadataItemGqlFieldName(fieldMetadataItem);
@@ -34,18 +34,14 @@ export const RecordFormFieldInputsEffect = ({
       }
 
       const defaultValue =
-        getRecordFormCurrencyFieldDefaultValue(fieldMetadataItem);
+        getRecordFormCurrencyFieldDefaultValue(fieldMetadataItem) ??
+        getRecordFormAddressFieldDefaultValue(fieldMetadataItem);
 
       if (isDefined(defaultValue)) {
         onFieldValueChange(gqlFieldName, defaultValue);
       }
     }
-  }, [
-    draftRecord,
-    fieldMetadataItems,
-    hasSeededCurrencyDefaults,
-    onFieldValueChange,
-  ]);
+  }, [draftRecord, fieldMetadataItems, hasSeededDefaults, onFieldValueChange]);
 
   return null;
 };
